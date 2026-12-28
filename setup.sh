@@ -13,7 +13,7 @@ warn() {
 }
 
 with_tty() {
-    if [[ -r /dev/tty ]]; then
+    if ( : </dev/tty ) 2>/dev/null; then
         "$@" </dev/tty
     else
         "$@"
@@ -21,14 +21,8 @@ with_tty() {
 }
 
 press_return() {
-    local message="$1"
-
-    if [[ -r /dev/tty ]]; then
-        printf '%s' "$message" >/dev/tty
-        read -r _ </dev/tty || true
-    else
-        warn "$message"
-    fi
+    printf '%s' "$1" >/dev/tty
+    read -r _ </dev/tty
 }
 
 load_homebrew_shellenv() {
@@ -51,6 +45,10 @@ ensure_xcode_command_line_tools() {
     xcode-select --install || true
 
     until xcode-select -p >/dev/null 2>&1; do
+        if ! ( : </dev/tty ) 2>/dev/null; then
+            warn "Finish installing Xcode Command Line Tools, then rerun setup."
+            exit 1
+        fi
         press_return "Finish the Xcode Command Line Tools installer, then press Return to continue..."
     done
 }
@@ -63,32 +61,28 @@ ensure_homebrew() {
     fi
 
     log "Installing Homebrew"
-    if [[ -r /dev/tty ]]; then
-        with_tty /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-    else
-        /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-    fi
+    local installer
+    installer="$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+    with_tty /bin/bash -c "$installer"
 
     load_homebrew_shellenv
 }
 
-ensure_chezmoi() {
-    if command -v chezmoi >/dev/null 2>&1; then
-        log "chezmoi already installed"
-        return
+ensure_setup_tools() {
+    if ! command -v mise >/dev/null 2>&1; then
+        brew install mise
     fi
-
-    log "Installing chezmoi"
-    brew install chezmoi
+    if ! command -v chezmoi >/dev/null 2>&1; then
+        brew install chezmoi
+    fi
 }
 
 apply_dotfiles() {
     log "Applying dotfiles"
     if [[ -d "$CHEZMOI_SOURCE_DIR/.git" ]]; then
-        with_tty chezmoi update
-    else
-        with_tty chezmoi init --apply "$DOTFILES_REPO"
+        with_tty chezmoi --source "$CHEZMOI_SOURCE_DIR" update --apply=false
     fi
+    with_tty chezmoi --source "$CHEZMOI_SOURCE_DIR" init --apply --exclude=scripts "$DOTFILES_REPO"
 }
 
 print_next_steps() {
@@ -97,7 +91,7 @@ print_next_steps() {
 Setup is complete.
 
 If any account-gated steps were skipped, finish these and rerun the same command:
-  - Sign in to the App Store for Mac App Store apps from the Brewfile.
+  - Sign in to the App Store for Mac App Store apps.
   - Open 1Password and enable the SSH agent in Settings > Developer.
   - Run `gh auth login` for GitHub CLI/git HTTPS credentials.
   - Open Vim and run `:Copilot setup`.
@@ -113,11 +107,26 @@ main() {
         exit 1
     fi
 
+    if [[ "$(uname -m)" != "arm64" ]]; then
+        warn "Run this setup on Apple Silicon in a native arm64 shell."
+        exit 1
+    fi
+
+    case "${DOTFILES_SKIP_MAS:-0}" in
+        0|1) ;;
+        *) warn "DOTFILES_SKIP_MAS must be 0 or 1"; exit 1 ;;
+    esac
+
+    cd "$HOME"
     log "Starting macOS setup"
     ensure_xcode_command_line_tools
     ensure_homebrew
-    ensure_chezmoi
+    ensure_setup_tools
     apply_dotfiles
+    log "Running mise bootstrap"
+    with_tty mise bootstrap
+    # Re-render signing settings and install Vim plugins after packages are available.
+    with_tty chezmoi --source "$CHEZMOI_SOURCE_DIR" apply
     print_next_steps
 }
 

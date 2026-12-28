@@ -1,0 +1,17 @@
+[bootstrap.packages]
+"mas:1569813296" = "latest" # 1Password for Safari
+"mas:1451544217" = "latest" # Adobe Lightroom
+"mas:937984704" = "latest" # Amphetamine
+"mas:1553936137" = "latest" # Azure VPN Client
+"mas:1055511498" = "latest" # Day One
+"mas:640199958" = "latest" # Developer
+"mas:409183694" = "latest" # Keynote
+"mas:985367838" = "latest" # Microsoft Outlook
+"mas:409203825" = "latest" # Numbers
+"mas:1439967473" = "latest" # Okta Extension App
+"mas:409201541" = "latest" # Pages
+"mas:1596916655" = "latest" # Push Security
+"mas:899247664" = "latest" # TestFlight
+"mas:904280696" = "latest" # Things
+"mas:1295203466" = "latest" # Windows App
+"mas:497799835" = "latest" # Xcode
