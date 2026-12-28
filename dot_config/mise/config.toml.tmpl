@@ -1,64 +1,341 @@
+{{ if eq .chezmoi.os "darwin" -}}
+[settings]
+idiomatic_version_file_enable_tools = ["node", "ruby", "rust"]
+
+[settings.rust]
+# Bootstrap rustup's proxies while retaining existing toolchains and Cargo state.
+rustup_home = "~/.rustup"
+cargo_home = "~/.cargo"
+
+[env]
+# Keep private Go modules off public module proxies and checksum databases.
+GOPRIVATE = "github.com/github/*"
+
+[tools]
+node = "26.14.0"
+ruby = "4.0.10"
+go = "1.27.4"
+rust = { version = "1.100.1", profile = "default" }
+
+# Keep the initial migration at the versions already installed by Homebrew.
+bun = "1.4.5"
+zig = "0.17.1"
+"aqua:nektos/act" = "0.2.99"
+"aqua:npryce/adr-tools" = "3.0.0"
+"aqua:ast-grep/ast-grep" = "0.51.3"
+"aqua:atuinsh/atuin" = "18.26.0"
+"aqua:sharkdp/bat" = "0.27.0"
+"aqua:ClementTsang/bottom" = "0.15.0"
+"github:canop/broot" = "1.62.0"
+"aqua:bufbuild/buf" = "1.76.0"
+"aqua:Kitware/CMake" = "4.5.1"
+"aqua:sigstore/cosign" = "3.1.6"
+"aqua:direnv/direnv" = "2.38.2"
+"aqua:mr-karan/doggo" = "1.4.2"
+"aqua:muesli/duf" = "0.9.1"
+"aqua:sharkdp/fd" = "10.5.2"
+"aqua:antonmedv/fx" = "40.0.2"
+"aqua:junegunn/fzf" = "0.75.0"
+"aqua:cli/cli" = "2.106.1"
+"aqua:dandavison/delta" = "0.23.0"
+"aqua:git-lfs/git-lfs" = "3.8.1"
+"aqua:gitui-org/gitui" = "0.28.1"
+"aqua:charmbracelet/glow" = "3.1.0"
+"aqua:golangci/golangci-lint" = "2.15.0"
+"aqua:orf/gping" = "1.21.0"
+"aqua:anchore/grype" = "0.122.1"
+"aqua:charmbracelet/gum" = "2.0.2"
+"aqua:helix-editor/helix" = "25.07.1"
+"aqua:helm/helm" = "4.3.2"
+"aqua:PaulJuliusMartinez/jless" = "0.9.0"
+"aqua:jqlang/jq" = "1.8.2"
+"aqua:casey/just" = "1.59.0"
+"aqua:grafana/k6" = "2.4.0"
+"aqua:kubernetes/kubernetes/kubectl" = "1.37.3"
+"aqua:derailed/k9s" = "0.51.0"
+"aqua:jesseduffield/lazydocker" = "0.25.2"
+"aqua:jesseduffield/lazygit" = "0.67.0"
+"aqua:lsd-rs/lsd" = "1.2.0"
+"aqua:mas-cli/mas" = "7.0.0"
+"aqua:neovim/neovim" = "0.12.7"
+"aqua:BurntSushi/ripgrep" = "16.0.0"
+"aqua:astral-sh/ruff" = "0.17.6"
+"aqua:chmln/sd" = "1.1.0"
+"aqua:koalaman/shellcheck" = "0.12.0"
+"aqua:starship/starship" = "1.27.0"
+"aqua:anchore/syft" = "1.57.2"
+"aqua:tealdeer-rs/tealdeer" = "1.9.1"
+"aqua:astral-sh/uv" = "0.13.12"
+"aqua:yonaskolb/XcodeGen" = "2.49.0"
+"aqua:ducaale/xh" = "0.26.3"
+"aqua:mikefarah/yq" = "4.54.3"
+"aqua:zellij-org/zellij" = "0.46.1"
+"aqua:zizmorcore/zizmor" = "1.33.1"
+"aqua:ajeetdsouza/zoxide" = "0.11.0"
+"npm:cf" = "latest"
+
+# Preserve installed versions when moving the remaining standalone CLIs.
+"pypi:ansible" = { version = "14.5.0", expose = ["ansible-core==2.21.5"] }
+"pypi:azure-cli" = { version = "2.94.0", uvx_args = "--python 3.13" }
+"aqua:twpayne/chezmoi" = "2.74.2"
+"aqua:TomWright/dasel" = "3.11.2"
+"aqua:bootandy/dust" = "1.2.8"
+"cargo:eza" = "0.23.5"
+"go:golang.org/x/vuln/cmd/govulncheck" = "1.9.0"
+"cargo:hyperfine" = "2.0.0"
+"pypi:pipenv" = "2026.12.1"
+"pypi:pipx" = "1.19.2"
+"pypi:poetry" = "2.5.2"
+"cargo:procs" = "0.14.12"
+"github:boyter/scc" = "4.1.0"
+# Semgrep's native dependencies require an older Python than uv's default.
+"pypi:semgrep" = { version = "1.187.0", uvx_args = "--python 3.12" }
+"cargo:tokei" = "15.0.0"
+"pypi:virtualenv" = "21.15.14"
+"cargo:xsv" = "0.13.0"
+"npm:yarn" = "1.22.22"
+"npm:xcodebuildmcp" = "2.7.0"
+"npm:heroku" = "11.12.0"
+"aqua:neilotoole/sq" = "0.56.0"
+
+# Existing Go binaries are imported without rebuilding or upgrading them.
+{{ $localTools := joinPath (dir .chezmoi.configFile) "private" "mise-tools.toml" -}}
+{{ if stat $localTools -}}{{ include $localTools }}{{ end -}}
+"go:github.com/psampaz/go-mod-outdated" = "0.9.0"
+"go:mvdan.cc/gofumpt" = "0.12.0"
+"go:golang.org/x/tools/cmd/goimports" = "0.52.0"
+"go:golang.org/x/tools/gopls" = "0.24.0"
+"go:gotest.tools/gotestsum" = "1.13.0"
+"go:github.com/99designs/gqlgen" = "0.17.97"
+"go:github.com/projectdiscovery/httpx/cmd/httpx" = "1.12.0"
+"go:github.com/cpcloud/micasa/cmd/micasa" = "1.80.0"
+"go:go.uber.org/mock/mockgen" = "0.6.0"
+"go:honnef.co/go/tools/cmd/staticcheck" = "0.8.2"
+{{ if stat (joinPath .chezmoi.homeDir ".local/share/mise/imports/go-watch/local-dirty") -}}
+# Preserve the locally modified binary; never rebuild it from the published module.
+# Back up this import directory with the config to retain the local modifications.
+"go:github.com/mrecachinas/go-watch" = { path = "~/.local/share/mise/imports/go-watch/local-dirty" }
+{{ end }}
+"cargo:cargo-bloat" = "0.12.1"
+"cargo:cargo-llvm-cov" = "0.9.3"
+"cargo:cargo-machete" = "0.10.1"
+"cargo:flamegraph" = "0.6.15"
+"cargo:samply" = "0.13.1"
+"cargo:sniffnet" = "1.6.0"
+"cargo:xan" = "0.61.0"
+"pypi:pre-commit" = "4.7.0"
+dotnet = "11.0.100"
+
+[bootstrap.brew]
+# Never replace an existing manually installed app just to adopt it.
+adopt = true
+
+[bootstrap.packages]
+"mas:1569813296" = "latest" # 1Password for Safari
+"mas:1451544217" = "latest" # Adobe Lightroom
+"mas:937984704" = "latest" # Amphetamine
+"mas:1553936137" = "latest" # Azure VPN Client
+"mas:1055511498" = "latest" # Day One
+"mas:640199958" = "latest" # Developer
+"mas:409183694" = "latest" # Keynote
+"mas:985367838" = "latest" # Microsoft Outlook
+"mas:409203825" = "latest" # Numbers
+"mas:1439967473" = "latest" # Okta Extension App
+"mas:409201541" = "latest" # Pages
+"mas:1596916655" = "latest" # Push Security
+"mas:899247664" = "latest" # TestFlight
+"mas:904280696" = "latest" # Things
+"mas:1295203466" = "latest" # Windows App
+"mas:497799835" = "latest" # Xcode
+
+# Native libraries, compiler toolchains, and Homebrew-specific CLIs.
+# Service, link, and trust overrides use setup:homebrew-compat below.
+"brew:ack" = "latest"
+"brew:openssl@3" = "latest"
+"brew:libyaml" = "latest"
+"brew:sqlite" = "latest"
+"brew:zstd" = "latest"
+"brew:tree" = "latest"
+"brew:autoconf" = "latest"
+"brew:automake" = "latest"
+"brew:boost" = "latest"
+"brew:webp" = "latest"
+"brew:little-cms2" = "latest"
+"brew:libavif" = "latest"
+"brew:gd" = "latest"
+"brew:composer" = "latest"
+"brew:container" = "latest"
+"brew:coreutils" = "latest"
+"brew:ffmpeg" = "latest"
+"brew:fzy" = "latest"
+"brew:gcc" = "latest"
+"brew:gcc@12" = "latest"
+"brew:gdk-pixbuf" = "latest"
+"brew:harfbuzz" = "latest"
+"brew:leptonica" = "latest"
+"brew:pango" = "latest"
+"brew:tesseract" = "latest"
+"brew:ghostscript" = "latest"
+"brew:gifsicle" = "latest"
+"brew:git" = "latest"
+"brew:libidn2" = "latest"
+"brew:gnutls" = "latest"
+"brew:gnupg" = "latest"
+"brew:pkgconf" = "latest"
+"brew:gobject-introspection" = "latest"
+"brew:libheif" = "latest"
+"brew:graphicsmagick" = "latest"
+"brew:netpbm" = "latest"
+"brew:gts" = "latest"
+"brew:librsvg" = "latest"
+"brew:graphviz" = "latest"
+"brew:hey" = "latest"
+"brew:htop" = "latest"
+"brew:imagemagick" = "latest"
+"brew:iperf" = "latest"
+"brew:libbluray" = "latest"
+"brew:libpcap" = "latest"
+"brew:liquid-dsp" = "latest"
+"brew:make" = "latest"
+"brew:mysql-client" = "latest"
+"brew:mysql-client@8.0" = "latest"
+"brew:mysql@8.0" = "latest"
+"brew:nginx" = "latest"
+"brew:opam" = "latest"
+"brew:parallel" = "latest"
+"brew:perl" = "latest"
+"brew:pinentry-mac" = "latest"
+"brew:podman" = "latest"
+"brew:poppler" = "latest"
+"brew:potrace" = "latest"
+"brew:qemu" = "latest"
+"brew:qpdf" = "latest"
+"brew:ragel" = "latest"
+"brew:redis" = "latest"
+"brew:soapysdr" = "latest"
+"brew:unbound" = "latest"
+"brew:vectorscan" = "latest"
+"brew:vim" = "latest"
+"brew:watch" = "latest"
+"brew:wget" = "latest"
+"brew:wxwidgets" = "latest"
+"brew:zlib" = "latest"
+"brew:zsh-autosuggestions" = "latest"
+"brew:zsh-syntax-highlighting" = "latest"
+"brew:chainguard-dev/tap/chainctl" = "latest"
+"brew:gurgeous/tap/tennis" = "latest"
+"brew:tidbyt/tidbyt/pixlet" = "latest"
+
+# Existing Homebrew-owned casks remain upgradeable with brew upgrade --cask.
+"brew-cask:1password-cli" = "latest"
+"brew-cask:anomaly-spaceman" = "latest"
+"brew-cask:block-goose" = "latest"
+"brew-cask:bruno" = "latest"
+"brew-cask:claude-code" = "latest"
+"brew-cask:codex" = "latest"
+"brew-cask:copilot-cli" = "latest"
+"brew-cask:font-monaspace" = "latest"
+"brew-cask:ghostty" = "latest"
+"brew-cask:github-copilot-for-xcode" = "latest"
+"brew-cask:handy" = "latest"
+"brew-cask:jordanbaird-ice" = "latest"
+"brew-cask:keepingyouawake" = "latest"
+"brew-cask:meetingbar" = "latest"
+"brew-cask:ngrok" = "latest"
+"brew-cask:podman-desktop" = "latest"
+"brew-cask:signal" = "latest"
+"brew-cask:spotify" = "latest"
+"brew-cask:visual-studio-code" = "latest"
+
+[vars]
+# uv owns interpreter installation; setup:python does not change the global PATH.
+python_versions = "3.9.25 3.10.22 3.11.17 3.12.15"
+vscode_extensions = "github.vscode-pull-request-github golang.go ms-azuretools.vscode-containers ms-python.debugpy ms-python.python ms-python.vscode-pylance ms-python.vscode-python-envs ms-vscode-remote.remote-containers shopify.ruby-extensions-pack shopify.ruby-lsp sorbet.sorbet-vscode-extension subframe7536.custom-ui-style vscodevim.vim"
+# Brew Bundle retains options unsupported by native mise package declarations.
+# rustup and go-watch are now owned by [tools], not this compatibility manifest.
+homebrew_compat = '''
+tap "1password/tap", trusted: true
+tap "anchore/grype", trusted: true
+tap "bufbuild/buf", trusted: true
+tap "chainguard-dev/tap", trusted: true
+tap "derailed/k9s", trusted: true
+tap "epk/epk", trusted: true
+tap "getsentry/xcodebuildmcp", trusted: true
+tap "github/bootstrap", trusted: true
+tap "gurgeous/tap", trusted: true
+tap "heroku/brew", trusted: true
+tap "jesseduffield/lazydocker", trusted: true
+tap "neilotoole/sq", trusted: true
+tap "oven-sh/bun", trusted: true
+tap "steipete/tap"
+tap "tidbyt/tidbyt", trusted: true
+tap "trufflesecurity/trufflehog", trusted: true
+
+brew "berkeley-db", link: true
+# Preserve the currently linked Docker CLI.
+brew "docker", link: true
+brew "launchdns", restart_service: :changed
+brew "postgresql@14", restart_service: :changed
+brew "trash", link: true
+brew "steipete/tap/imsg", trusted: true
+brew "trufflesecurity/trufflehog/trufflehog", link: false
+'''
+
+[tasks."setup:python"]
+description = "Install pinned Python interpreters with uv without changing PATH"
+run = "uv python install --no-bin {{ "{{ vars.python_versions }}" }}"
+
+[tasks."setup:homebrew-compat"]
+description = "Apply taps and Homebrew service/link/trust options without upgrades"
+run = '''
+HOMEBREW_NO_AUTO_UPDATE=1 brew bundle --no-upgrade --file=- <<'BREWFILE'
+{{ "{{ vars.homebrew_compat }}" }}
+BREWFILE
+'''
+
+[tasks."setup:homebrew-compat:check"]
+# MISE_AUTO_INSTALL=false mise run setup:homebrew-compat:check
+description = "Check compatibility packages without changing packages or services"
+run = '''
+HOMEBREW_NO_AUTO_UPDATE=1 brew bundle check --no-upgrade --file=- <<'BREWFILE'
+{{ "{{ vars.homebrew_compat }}" }}
+BREWFILE
+'''
+
+[tasks."setup:packages"]
+description = "Install declared system packages and apps"
+depends = ["setup:homebrew-compat"]
+run = "mise bootstrap packages apply"
+
+[tasks."setup:tools"]
+description = "Install configured mise tools after uv interpreters are available"
+depends = ["setup:python"]
+run = "mise install"
+
+[tasks."setup:vscode"]
+description = "Install declared VS Code extensions, keeping already-installed versions"
+depends = ["setup:packages"]
+run = '''
+set -eu
+status=0
+for extension in {{ "{{ vars.vscode_extensions }}" }}; do
+  if ! code --install-extension "$extension"; then
+    printf 'Failed to install VS Code extension: %s\n' "$extension" >&2
+    status=1
+  fi
+done
+exit "$status"
+'''
+
+[tasks.setup]
+description = "Set up tools, Python, packages, compatibility options, and VS Code"
+depends = ["setup:tools", "setup:vscode"]
+{{ else -}}
 [settings]
 idiomatic_version_file_enable_tools = ["node", "ruby"]
 
 [tools]
 node = "25.3.0"
 ruby = "3.4.8"
-{{ if eq .chezmoi.os "darwin" }}
-# Keep the initial migration at the versions already installed by Homebrew.
-bun = "1.4.2"
-zig = "0.17.0"
-"aqua:nektos/act" = "0.2.89"
-"aqua:npryce/adr-tools" = "3.0.0"
-"aqua:ast-grep/ast-grep" = "0.50.0"
-"aqua:atuinsh/atuin" = "18.23.0"
-"aqua:sharkdp/bat" = "0.26.1"
-"aqua:ClementTsang/bottom" = "0.14.9"
-"github:canop/broot" = "1.61.0"
-"aqua:bufbuild/buf" = "1.73.0"
-"aqua:Kitware/CMake" = "4.4.4"
-"aqua:sigstore/cosign" = "3.1.3"
-"aqua:direnv/direnv" = "2.38.1"
-"aqua:mr-karan/doggo" = "1.4.0"
-"aqua:muesli/duf" = "0.9.1"
-"aqua:sharkdp/fd" = "10.5.0"
-"aqua:antonmedv/fx" = "40.0.0"
-"aqua:junegunn/fzf" = "0.74.4"
-"aqua:cli/cli" = "2.102.0"
-"aqua:dandavison/delta" = "0.20.1"
-"aqua:git-lfs/git-lfs" = "3.8.0"
-"aqua:gitui-org/gitui" = "0.28.1"
-"aqua:charmbracelet/glow" = "3.0.0"
-"aqua:golangci/golangci-lint" = "2.14.0"
-"aqua:orf/gping" = "1.21.0"
-"aqua:anchore/grype" = "0.120.1"
-"aqua:charmbracelet/gum" = "2.0.2"
-"aqua:helix-editor/helix" = "25.07.1"
-"aqua:helm/helm" = "4.3.0"
-"aqua:PaulJuliusMartinez/jless" = "0.9.0"
-"aqua:jqlang/jq" = "1.8.2"
-"aqua:casey/just" = "1.58.0"
-"aqua:grafana/k6" = "2.3.0"
-"aqua:kubernetes/kubernetes/kubectl" = "1.37.1"
-"aqua:derailed/k9s" = "0.51.0"
-"aqua:jesseduffield/lazydocker" = "0.25.2"
-"aqua:jesseduffield/lazygit" = "0.66.0"
-"aqua:lsd-rs/lsd" = "1.2.0"
-"aqua:mas-cli/mas" = "7.0.0"
-"aqua:neovim/neovim" = "0.12.6"
-"aqua:BurntSushi/ripgrep" = "15.2.0"
-"aqua:astral-sh/ruff" = "0.17.0"
-"aqua:chmln/sd" = "1.1.0"
-"aqua:koalaman/shellcheck" = "0.11.0"
-"aqua:starship/starship" = "1.26.0"
-"aqua:anchore/syft" = "1.54.1"
-"aqua:tealdeer-rs/tealdeer" = "1.9.0"
-"aqua:astral-sh/uv" = "0.13.0"
-"aqua:yonaskolb/XcodeGen" = "2.46.0"
-"aqua:ducaale/xh" = "0.26.2"
-"aqua:mikefarah/yq" = "4.54.1"
-"aqua:zellij-org/zellij" = "0.45.1"
-"aqua:zizmorcore/zizmor" = "1.30.1"
-"aqua:ajeetdsouza/zoxide" = "0.10.0"
-"npm:cf" = "latest"
-{{ end }}
+
+{{ end -}}

@@ -47,7 +47,7 @@ _cache_zsh_init() {
     shift
 
     local executable="${commands[$command_name]:A}"
-    local cache_key="${command_name}-${ZSH_VERSION}-${(j:-:)@}"
+    local cache_key="${command_name}-${ZSH_VERSION}-${executable}-${(j:-:)@}"
     cache_key="${cache_key//[^[:alnum:]_.-]/_}"
 
     local cache_file="$ZSH_INIT_CACHE_DIR/$cache_key.zsh"
