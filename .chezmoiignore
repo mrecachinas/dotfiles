@@ -3,6 +3,7 @@ setup.sh
 install.sh
 {{ if ne .chezmoi.os "darwin" }}
 .Brewfile
+.config/mise/config.dotfiles-app-store.toml
 Library
 Library/**
 {{ end }}

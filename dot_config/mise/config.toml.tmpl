@@ -131,23 +131,6 @@ dotnet = "11.0.100"
 adopt = true
 
 [bootstrap.packages]
-"mas:1569813296" = "latest" # 1Password for Safari
-"mas:1451544217" = "latest" # Adobe Lightroom
-"mas:937984704" = "latest" # Amphetamine
-"mas:1553936137" = "latest" # Azure VPN Client
-"mas:1055511498" = "latest" # Day One
-"mas:640199958" = "latest" # Developer
-"mas:409183694" = "latest" # Keynote
-"mas:985367838" = "latest" # Microsoft Outlook
-"mas:409203825" = "latest" # Numbers
-"mas:1439967473" = "latest" # Okta Extension App
-"mas:409201541" = "latest" # Pages
-"mas:1596916655" = "latest" # Push Security
-"mas:899247664" = "latest" # TestFlight
-"mas:904280696" = "latest" # Things
-"mas:1295203466" = "latest" # Windows App
-"mas:497799835" = "latest" # Xcode
-
 # Native libraries, compiler toolchains, and Homebrew-specific CLIs.
 # Service, link, and trust overrides use setup:homebrew-compat below.
 "brew:ack" = "latest"
@@ -159,6 +142,7 @@ adopt = true
 "brew:autoconf" = "latest"
 "brew:automake" = "latest"
 "brew:boost" = "latest"
+"brew:btop" = "latest"
 "brew:webp" = "latest"
 "brew:little-cms2" = "latest"
 "brew:libavif" = "latest"
@@ -245,81 +229,38 @@ adopt = true
 "brew-cask:podman-desktop" = "latest"
 "brew-cask:signal" = "latest"
 "brew-cask:spotify" = "latest"
-"brew-cask:visual-studio-code" = "latest"
+
+[bootstrap.hooks]
+pre-packages = "mise run --skip-tools setup:homebrew-compat"
+pre-tools = "mise run --skip-tools setup:python"
 
 [vars]
-# uv owns interpreter installation; setup:python does not change the global PATH.
+# uv owns interpreter installation; this does not change the global PATH.
 python_versions = "3.9.25 3.10.22 3.11.17 3.12.15"
-vscode_extensions = "github.vscode-pull-request-github golang.go ms-azuretools.vscode-containers ms-python.debugpy ms-python.python ms-python.vscode-pylance ms-python.vscode-python-envs ms-vscode-remote.remote-containers shopify.ruby-extensions-pack shopify.ruby-lsp sorbet.sorbet-vscode-extension subframe7536.custom-ui-style vscodevim.vim"
-# Brew Bundle retains options unsupported by native mise package declarations.
-# rustup and go-watch are now owned by [tools], not this compatibility manifest.
-homebrew_compat = '''
-tap "1password/tap", trusted: true
-tap "anchore/grype", trusted: true
-tap "bufbuild/buf", trusted: true
-tap "chainguard-dev/tap", trusted: true
-tap "derailed/k9s", trusted: true
-tap "epk/epk", trusted: true
-tap "getsentry/xcodebuildmcp", trusted: true
-tap "github/bootstrap", trusted: true
-tap "gurgeous/tap", trusted: true
-tap "heroku/brew", trusted: true
-tap "jesseduffield/lazydocker", trusted: true
-tap "neilotoole/sq", trusted: true
-tap "oven-sh/bun", trusted: true
-tap "steipete/tap"
-tap "tidbyt/tidbyt", trusted: true
-tap "trufflesecurity/trufflehog", trusted: true
-
-brew "berkeley-db", link: true
-# Preserve the currently linked Docker CLI.
-brew "docker", link: true
-brew "launchdns", restart_service: :changed
-brew "postgresql@14", restart_service: :changed
-brew "trash", link: true
-brew "steipete/tap/imsg", trusted: true
-brew "trufflesecurity/trufflehog/trufflehog", link: false
-'''
-
-[tasks."setup:python"]
-description = "Install pinned Python interpreters with uv without changing PATH"
-run = "uv python install --no-bin {{ "{{ vars.python_versions }}" }}"
+vscode_extensions = "bwya77.islands-dark github.vscode-pull-request-github golang.go ms-azuretools.vscode-containers ms-python.debugpy ms-python.python ms-python.vscode-pylance ms-python.vscode-python-envs ms-vscode-remote.remote-containers shopify.ruby-extensions-pack shopify.ruby-lsp sorbet.sorbet-vscode-extension subframe7536.custom-ui-style vscodevim.vim"
 
 [tasks."setup:homebrew-compat"]
-description = "Apply taps and Homebrew service/link/trust options without upgrades"
-run = '''
-HOMEBREW_NO_AUTO_UPDATE=1 brew bundle --no-upgrade --file=- <<'BREWFILE'
-{{ "{{ vars.homebrew_compat }}" }}
-BREWFILE
-'''
+description = "Apply Brewfile tap, service, link, and cask overrides without upgrades"
+run = 'HOMEBREW_NO_AUTO_UPDATE=1 brew bundle --no-upgrade --file="$HOME/.Brewfile"'
 
 [tasks."setup:homebrew-compat:check"]
-# MISE_AUTO_INSTALL=false mise run setup:homebrew-compat:check
-description = "Check compatibility packages without changing packages or services"
-run = '''
-HOMEBREW_NO_AUTO_UPDATE=1 brew bundle check --no-upgrade --file=- <<'BREWFILE'
-{{ "{{ vars.homebrew_compat }}" }}
-BREWFILE
-'''
+description = "Check the compatibility Brewfile without changing packages or services"
+run = 'HOMEBREW_NO_AUTO_UPDATE=1 brew bundle check --no-upgrade --file="$HOME/.Brewfile"'
 
-[tasks."setup:packages"]
-description = "Install declared system packages and apps"
-depends = ["setup:homebrew-compat"]
-run = "mise bootstrap packages apply"
-
-[tasks."setup:tools"]
-description = "Install configured mise tools after uv interpreters are available"
-depends = ["setup:python"]
-run = "mise install"
+[tasks."setup:python"]
+description = "Install pinned Python interpreters before installing Python-backed tools"
+run = [
+  "mise install aqua:astral-sh/uv",
+  'MISE_AUTO_INSTALL=false mise exec aqua:astral-sh/uv -- uv python install --no-bin {{ "{{ vars.python_versions }}" }}',
+]
 
 [tasks."setup:vscode"]
-description = "Install declared VS Code extensions, keeping already-installed versions"
-depends = ["setup:packages"]
+description = "Install declared VS Code Insiders extensions without forcing upgrades"
 run = '''
 set -eu
 status=0
 for extension in {{ "{{ vars.vscode_extensions }}" }}; do
-  if ! code --install-extension "$extension"; then
+  if ! code-insiders --install-extension "$extension"; then
     printf 'Failed to install VS Code extension: %s\n' "$extension" >&2
     status=1
   fi
@@ -327,9 +268,21 @@ done
 exit "$status"
 '''
 
+[tasks.bootstrap]
+description = "Finish macOS setup after tools are installed"
+depends = ["setup:vscode"]
+run = '''
+set -eu
+case "${DOTFILES_SKIP_MAS:-0}" in
+  0) mise -E dotfiles-app-store bootstrap packages apply --manager mas ;;
+  1) echo "Skipping Mac App Store apps (DOTFILES_SKIP_MAS=1)" ;;
+  *) echo "DOTFILES_SKIP_MAS must be 0 or 1" >&2; exit 1 ;;
+esac
+'''
+
 [tasks.setup]
-description = "Set up tools, Python, packages, compatibility options, and VS Code"
-depends = ["setup:tools", "setup:vscode"]
+description = "Run the macOS bootstrap"
+run = "mise bootstrap"
 {{ else -}}
 [settings]
 idiomatic_version_file_enable_tools = ["node", "ruby"]
